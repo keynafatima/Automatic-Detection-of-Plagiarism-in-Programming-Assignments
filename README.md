@@ -1,7 +1,6 @@
 # Deteksi Plagiarisme Kode Antar File (Python/Java) dengan Siamese CodeBERT
 
 > UAS Machine Learning: proyek kelompok
-> Status: **Langkah 1 (dataset) — notebook siap dijalankan** · model & aplikasi belum dikerjakan
 
 ---
 
