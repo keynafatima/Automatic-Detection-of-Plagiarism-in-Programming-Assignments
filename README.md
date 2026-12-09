@@ -4,7 +4,7 @@
 > Status: **Langkah 1 (dataset Python) selesai** · **Langkah 2 (baseline CodeBERT tanpa fine-tune) selesai** · berikutnya: training Siamese CodeBERT
 
 ---
-
+## Gdrive: https://drive.google.com/drive/folders/1L6m9-GdlJqs_SxMNWpFIWS_-K41tWrOZ?usp=sharing
 ## 1. Latar Belakang
 
 Dosen harus memeriksa banyak source code mahasiswa untuk menemukan tugas yang disalin. Pemeriksaan manual sulit karena plagiator biasanya mengganti nama variabel, mengubah format, atau menyusun ulang kode.
