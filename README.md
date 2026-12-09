@@ -1,6 +1,7 @@
 # Deteksi Plagiarisme Kode Antar File (Python/Java) dengan Siamese CodeBERT
 
 > UAS Machine Learning: proyek kelompok
+> Status: **Langkah 1 (dataset Python) selesai** · **Langkah 2 (baseline CodeBERT tanpa fine-tune) selesai** · berikutnya: training Siamese CodeBERT
 
 ---
 
@@ -60,9 +61,6 @@ Output:
 
 ## 4. Dataset
 
-### ⚠️ Kenapa tidak pakai POJ-104?
-Di proposal tertulis **POJ-104**, tapi dataset itu isinya **kode C/C++**, bukan Python/Java.
-**→ Diganti ke Project CodeNet. Perlu dikabari ke dosen.**
 
 ### Sumber: Project CodeNet (IBM)
 Dipakai dua subset benchmark-nya:
@@ -138,8 +136,7 @@ Pembagian: **train / validation / test berdasarkan soal**, supaya soal di test s
 
 ### Sinyal yang dipakai sistem
 1. **Skor kemiripan Siamese CodeBERT (indikator utama):** cosine similarity antara embedding dua file (0–1).
-2. **Coverage:** persentase blok/fungsi di file A yang punya pasangan mirip di file B (misal "78% kode A mirip B"). Ini juga jadi dasar highlight.
-3. **Fingerprint token (winnowing, metode yang dipakai MOSS):** mendeteksi urutan token yang persis sama setelah nama variabel dinormalisasi. Kuat untuk Type-1 dan Type-2.
+2. **Coverage:** persentase blok/fungsi di file A yang punya pasangan mirip di file B (misal "78% kode A mirip B"), dihitung dari embedding CodeBERT per potongan kode. Ini juga jadi dasar highlight.
 
 ### Cara memutuskan
 - **Threshold** ditentukan dari data validasi (misal yang menghasilkan F1 terbaik), bukan dipilih asal.
@@ -177,7 +174,6 @@ CodeBERT hanya memberi **satu skor per pasangan file**. Untuk highlight:
 1. Pecah kode per **fungsi** (Python: modul `ast`; Java: `javalang`) atau per **blok beberapa baris**.
 2. Buat embedding tiap potongan, lalu bandingkan antar file.
 3. Potongan yang skornya di atas threshold di-highlight berdampingan.
-4. Ditambah hasil winnowing untuk bagian yang benar-benar identik.
 
 ### Clustering
 File dihubungkan kalau skornya di atas threshold, lalu dicari kelompoknya (connected components / agglomerative clustering). Contoh hasil: "Grup 1: A, B, C saling mirip".
@@ -186,18 +182,22 @@ File dihubungkan kalau skornya di atas threshold, lalu dicari kelompoknya (conne
 
 ## 7. Evaluasi (untuk paper)
 
-Bandingkan 4 pendekatan:
+Fokus: **model yang disetujui (Siamese Network / CodeBERT)**. Pembanding utama adalah CodeBERT sebelum dan sesudah fine-tuning Siamese.
 
-| # | Pendekatan | Jenis |
+| # | Model | Peran |
 |---|---|---|
-| 1 | TF-IDF + cosine similarity | Baseline klasik |
-| 2 | Winnowing (mirip MOSS) | Baseline token-based |
-| 3 | CodeBERT **tanpa** fine-tuning | Baseline deep learning |
-| 4 | **Siamese CodeBERT fine-tuned** | **Model utama** |
+| 1 | CodeBERT **tanpa** fine-tuning (embedding + cosine) | Pembanding (titik awal) |
+| 2 | **Siamese CodeBERT fine-tuned** | **Model utama** |
 
-**Metrik:** Precision, Recall, F1-score, ROC-AUC
+**Pertanyaan paper:** seberapa besar fine-tuning Siamese meningkatkan kemampuan CodeBERT mendeteksi plagiat kode?
 
-**Analisis tambahan:** teknik plagiat mana yang paling sulit dideteksi (per jenis transformasi / per Type).
+**Metrik:** Precision, Recall, F1-score, ROC-AUC, PR-AUC
+
+**Analisis tambahan:**
+- Recall per tipe clone (Type-1/2/3) & per jenis transformasi
+- **False positive rate di hard_negative**: solusi mandiri soal yang sama yang salah dituduh plagiat
+- **Uji realistis:** 10–20 plagiat manual buatan kelompok (bukan dari generator otomatis)
+- **Simulasi kelas:** 20–30 solusi satu soal + beberapa plagiat disisipkan, lalu dicek apakah plagiat muncul di urutan teratas (precision@k). Ini sesuai cara aplikasi dipakai.
 
 ---
 
@@ -208,7 +208,7 @@ Bandingkan 4 pendekatan:
 | Bahasa | Python |
 | Deep learning | PyTorch, Hugging Face `transformers` |
 | Parsing kode | `ast` (Python), `javalang` (Java) |
-| Baseline & metrik | `scikit-learn` |
+| Metrik | `scikit-learn` |
 | Visualisasi | `matplotlib` / `plotly` (heatmap) |
 | UI | **Gradio** (bisa jalan langsung dari Colab dengan link share) atau Streamlit, *belum diputuskan* |
 | Compute | Google Colab / Kaggle |
@@ -225,14 +225,15 @@ Bandingkan 4 pendekatan:
 │   └── pairs/              # dataset pasangan hasil generate (train/val/test)
 ├── notebooks/
 │   ├── 01_dataset.ipynb    # download, eksplorasi, generate pasangan plagiat
-│   ├── 02_baseline.ipynb   # TF-IDF, winnowing, CodeBERT tanpa fine-tune
+│   ├── 02_baseline.ipynb   # CodeBERT tanpa fine-tune (pembanding; saat ini ada di bagian 2 notebook 01)
 │   ├── 03_training.ipynb   # fine-tuning Siamese CodeBERT
 │   └── 04_evaluation.ipynb # metrik, perbandingan, analisis
 ├── src/
 │   ├── preprocess.py       # hapus komentar, normalisasi
 │   ├── transforms.py       # transformasi plagiat otomatis + normalize_python (dihasilkan oleh 01_dataset.ipynb)
+│   ├── transforms_java.py  # transformasi plagiat Java + normalize_java (bagian 3 notebook)
 │   ├── model.py            # Siamese CodeBERT
-│   ├── similarity.py       # skor pasangan, chunk matching, winnowing
+│   ├── similarity.py       # skor pasangan, chunk matching (highlight)
 │   └── cluster.py          # clustering file
 ├── app/
 │   └── app.py              # UI (Gradio/Streamlit)
@@ -264,25 +265,104 @@ Tiap langkah menghasilkan sesuatu yang dipakai langkah berikutnya.
 2. Kaggle: nyalakan *Settings → Internet → On*. **GPU tidak perlu** untuk notebook ini.
 3. *Run All*. Kalau mau uji cepat dulu, kecilkan `N_PAIRS` di sel konfigurasi.
 4. Hasilnya: folder `pairs/`, file `transforms.py`, dan `dataset_pairs_python.zip`.
-5. Kaggle: klik **Save Version**, lalu di notebook berikutnya pasang lewat *Add Input → Notebook Output*. Colab: download zip atau simpan ke Google Drive.
+5. Kaggle: klik **Save Version**, lalu di notebook berikutnya pasang lewat *Add Input → Notebook Output*. Colab: sel terakhir otomatis menyalin zip ke Google Drive `MyDrive/UAS_ML/` (izinkan akses Drive saat diminta).
 6. Cek bagian "Cek Kualitas Dataset": `struct_sim` pasangan positif harus jelas lebih tinggi daripada negatif.
 
-> Java menyusul setelah alur Python selesai (butuh transformasi khusus Java).
+**Dataset Java** (bagian 3 notebook, cell ditempel setelah bagian Python):
+- Sumber: **Project CodeNet Java250** (250 soal × 300 solusi) dari mirror Hugging Face yang sama.
+- Alur sama dengan Python: filter → hapus duplikat → split per soal → pasangan 50/30/20 → simpan `pairs_java/` + `dataset_pairs_java.zip` (otomatis disalin ke Drive).
+- Filter: kode harus bisa di-parse `javalang`, minimal 5 baris (Java lebih panjang karena import/class/main), maksimal 6000 karakter.
+- Transformasi Java (`transforms_java.py`):
 
-### Langkah 2: Baseline (`notebooks/02_baseline.ipynb`)
-Jalankan TF-IDF, winnowing, dan CodeBERT tanpa fine-tuning di test set, lalu hitung precision/recall/F1/AUC.
-**Hasil:** angka pembanding untuk paper. Langkah ini juga mengecek apakah dataset-nya masuk akal.
+| Transformasi | Tipe | Contoh |
+|---|---|---|
+| `comments` | Type-1 | hapus komentar asli, tambah komentar acak |
+| `format` | Type-1 | gaya kurung `{` sebaris ↔ baris baru, baris kosong, spasi |
+| `rename` | Type-2 | ganti nama variabel/parameter/method (kecuali `main`, method override, nama class) |
+| `for_to_while` | Type-3 | `for(init;cond;upd){...}` → `{ init; while(cond){... upd;} }` |
+| `increment` | Type-3 | `i++;` ↔ `i += 1;`, `x = x + e;` → `x += e;` |
+| `if_swap` | Type-3 | `if (c) {A} else {B}` → `if (!(c)) {B} else {A}` |
+| `dead_code` | Type-3 | sisipkan variabel tak terpakai / `if (false)` di awal method |
+| `reorder_methods` | Type-3 | acak urutan method di dalam class |
+
+- `normalize_java()`: hapus komentar & seragamkan format, wajib dipakai ke kedua sisi pasangan sebelum masuk model (sama seperti `normalize_python`).
+- **Validasi:** semua transformasi diuji dengan meng-compile dan menjalankan kode hasil transformasi. Output 100% sama dengan kode asli, tidak ada yang gagal compile.
+
+**Hasil run dataset Python (Colab):**
+
+| | Hasil |
+|---|---|
+| Data mentah | 800 soal × 300 submission = 240.000 kode |
+| Dibuang | 8.773 terlalu pendek · 4.098 tidak bisa di-parse · 2.296 duplikat · 277 terlalu panjang |
+| Tersisa | 800 soal, 224.556 kode (94%) |
+| Panjang token CodeBERT | median 141, **5,3% > 512 token** |
+| Split per soal | train 640 · val 80 · test 80 soal |
+| Pasangan | train 20.000 · val 2.500 · test 2.500 (50% positif / 30% negatif sulit / 20% negatif mudah) |
+| Tipe clone (positif) | type1 ±18% · type2 ±29% · type3 ±53% |
+| `struct_sim` rata-rata | positive **0,964** · hard_negative 0,514 · easy_negative 0,318 |
+
+Dataset ini dipakai apa adanya untuk training Siamese CodeBERT.
+
+> SyntaxWarning (`invalid escape sequence`, `invalid decimal literal`) yang muncul saat filtering itu normal: kode CodeNet ditulis dengan gaya lama. Bukan error, dan sudah disembunyikan di versi notebook terbaru.
+
+### Langkah 2: Baseline CodeBERT tanpa fine-tune
+Ukur kemampuan CodeBERT **apa adanya** (embedding mean pooling + cosine similarity, threshold dipilih di val) sebagai titik awal sebelum fine-tuning.
+Kodenya ada di **bagian 2 notebook `01_dataset.ipynb`** (cell setelah bagian dataset).
+
+**Hasil di test set:**
+
+| Metrik | CodeBERT tanpa fine-tune |
+|---|---|
+| Precision | 0,941 |
+| Recall | 0,926 |
+| **F1** | **0,933** |
+| ROC-AUC | 0,984 |
+
+**Yang harus diperbaiki oleh fine-tuning Siamese:**
+- **9,5%** solusi mandiri (hard_negative) salah dituduh plagiat
+- Recall Type-2 baru **91,4%**, dan recall plagiat ganti nama variabel (`rename`) baru **88,5%**
+- Recall Type-3 **90,3%**
+
+**Baseline Java** (bagian 4 notebook): cara yang sama (CodeBERT pretrained, mean pooling + cosine, threshold dari val) di test set Java. Hasil disimpan ke `results_baseline_java/` + zip (disalin ke Drive).
+
+**Hasil run dataset Java (Colab):**
+
+| | Hasil |
+|---|---|
+| Data mentah | 250 soal × 300 submission = 75.000 kode |
+| Dibuang | 240 terlalu panjang · 54 terlalu pendek · 28 tidak bisa di-parse · 2 duplikat |
+| Tersisa | 250 soal, 74.676 kode (99,6%) |
+| Panjang token CodeBERT | median 265, **15,0% > 512 token** (Python hanya 5,3%) |
+| Split per soal | train 200 · val 25 · test 25 soal |
+| Pasangan | train 20.000 · val 2.500 · test 2.500 (50/30/20) |
+| `struct_sim` rata-rata | positive **0,964** · hard_negative 0,531 · easy_negative 0,435 |
+
+**Hasil baseline CodeBERT tanpa fine-tune (test set):**
+
+| Metrik | Python | Java |
+|---|---|---|
+| Precision | 0,941 | 0,931 |
+| Recall | 0,926 | 0,873 |
+| **F1** | **0,933** | **0,901** |
+| ROC-AUC | 0,984 | 0,976 |
+| FPR hard_negative | 9,5% | 10,5% |
+| Recall Type-3 | 90,3% | **78,6%** |
+| Threshold terbaik | 0,995 | 0,997 |
+
+Temuan Java: recall paling rendah di `for_to_while` (**46,8%**) dan `increment` (69,7%), jadi perubahan struktur loop paling sering lolos. Threshold yang sangat tinggi (0,995–0,997) menunjukkan skor kemiripan CodeBERT pretrained berkumpul di dekat 1, belum terkalibrasi untuk tugas ini. Ini alasan fine-tuning Siamese.
+
+> Catatan: notebook bagian 2 juga sempat menghitung TF-IDF dan winnowing. Hasil itu **tidak dipakai**: fokus proyek adalah model yang disetujui (Siamese Network / CodeBERT).
 
 ### Langkah 3: Training (`notebooks/03_training.ipynb`)
 Fine-tune Siamese CodeBERT di GPU Kaggle, cari threshold terbaik di data validasi, simpan model (ke Kaggle Dataset/Google Drive/Hugging Face Hub).
 **Hasil:** model yang sudah dilatih dan nilai threshold.
 
 ### Langkah 4: Evaluasi (`notebooks/04_evaluation.ipynb`)
-Bandingkan 4 pendekatan, analisis per jenis transformasi, buat grafik dan tabel.
+Bandingkan CodeBERT tanpa fine-tune vs Siamese CodeBERT fine-tuned, analisis per tipe clone & transformasi, uji plagiat manual & simulasi kelas, buat grafik dan tabel.
 **Hasil:** bahan bagian Hasil & Pembahasan di paper.
 
 ### Langkah 5: Mesin deteksi (`src/`)
-Fungsi untuk: embedding semua file, matriks kemiripan, pecah per fungsi/blok untuk highlight, winnowing, clustering.
+Fungsi untuk: embedding semua file, matriks kemiripan, pecah per fungsi/blok untuk highlight (embedding CodeBERT per potongan), clustering.
 
 ### Langkah 6: UI (`app/app.py`)
 Halaman upload banyak file, tabel pasangan dan skor, heatmap, cluster, dan tampilan side-by-side dengan highlight.
@@ -308,8 +388,8 @@ Bisa dicicil sejak awal: pendahuluan dan tinjauan pustaka tidak perlu menunggu h
 
 | Peran | Tugas | PIC |
 |---|---|---|
-| **1. Data & Baseline** | Jalankan `01_dataset.ipynb` di Kaggle (Python) · buat transformasi & dataset **Java** · `02_baseline.ipynb` (TF-IDF, winnowing, CodeBERT tanpa fine-tune) | _isi_ |
-| **2. Model & Evaluasi** | `03_training.ipynb`: fine-tune Siamese CodeBERT (Python, lalu Java), cari threshold, simpan model · `04_evaluation.ipynb`: bandingkan 4 pendekatan, analisis per transformasi, grafik & tabel | _isi_ |
+| **1. Data & Baseline** | Jalankan `01_dataset.ipynb` (Python) · buat transformasi & dataset **Java** · baseline CodeBERT tanpa fine-tune | _isi_ |
+| **2. Model & Evaluasi** | `03_training.ipynb`: fine-tune Siamese CodeBERT (Python, lalu Java), cari threshold, simpan model · `04_evaluation.ipynb`: bandingkan CodeBERT sebelum vs sesudah fine-tune, analisis per transformasi, simulasi kelas, grafik & tabel | _isi_ |
 | **3. Aplikasi** | `src/` (similarity, highlight, clustering) · `app/` (UI Gradio/Streamlit) · demo | _isi_ |
 | **4. Paper** | Tulis seluruh paper · tinjauan pustaka · urus repo GitHub & README · buat 10–20 file "tugas palsu" untuk demo · uji aplikasi sebagai "pengguna" (dosen) | _isi_ |
 
@@ -322,13 +402,12 @@ Bisa dicicil sejak awal: pendahuluan dan tinjauan pustaka tidak perlu menunggu h
 | Fase | Data & Baseline | Model & Evaluasi | Aplikasi | Paper |
 |---|---|---|---|---|
 | **Fase 1** | Jalankan dataset Python ⬅️ **paling duluan** | Siapkan kode training, uji dengan data kecil | UI + pipeline pakai CodeBERT pretrained | Pendahuluan, tinjauan pustaka, kerangka paper |
-| **Fase 2** | Baseline di test set + dataset Java | Training penuh Python → serahkan model & threshold | Highlight + clustering (pakai winnowing dari Data & Baseline) | Bab dataset & metodologi · buat file tugas palsu |
+| **Fase 2** | Baseline CodeBERT di test set + dataset Java | Training penuh Python → serahkan model & threshold | Highlight (embedding per potongan) + clustering | Bab dataset & metodologi · buat file tugas palsu |
 | **Fase 3** | Bantu uji aplikasi | Training Java + evaluasi lengkap | Pasang model fine-tuned, demo pakai tugas palsu | Bab hasil & rancangan sistem · uji aplikasi |
 | **Fase 4** | Review paper | Review paper | Review paper | Abstrak, kesimpulan, finalisasi |
 
 **Titik serah terima penting:**
 - Data & Baseline → Model & Evaluasi: `pairs/*.jsonl` + `transforms.py` + hasil baseline
-- Data & Baseline → Aplikasi: kode winnowing (dipakai ulang untuk highlight)
 - Model & Evaluasi → Aplikasi: file model + nilai threshold
 - Paper → Aplikasi: file tugas palsu untuk demo
 - Semua → Paper: catatan singkat tiap bagian (lihat di atas)
@@ -339,10 +418,14 @@ Lihat detail tiap langkah di bagian 10.
 
 ## 12. To-Do & Hal yang Belum Diputuskan
 
-- [ ] **Kabari dosen** soal pergantian dataset POJ-104 → Project CodeNet
 - [x] Buat notebook `01_dataset.ipynb` (Python)
-- [ ] Jalankan `01_dataset.ipynb` di Kaggle dan simpan output-nya
-- [ ] Buat transformasi & dataset untuk Java
+- [x] Jalankan `01_dataset.ipynb` (Python) dan simpan output-nya
+- [x] Jalankan baseline CodeBERT tanpa fine-tune (F1 0,933)
+- [ ] Buat & jalankan notebook training Siamese CodeBERT
+- [ ] Buat 10–20 plagiat manual Python untuk uji realistis
+- [x] Buat transformasi & cell dataset Java (sudah diuji compile & run)
+- [x] Jalankan bagian 3 (dataset Java) & bagian 4 (baseline CodeBERT Java) di Colab
+- [ ] Kirim catatan singkat hasil dataset & baseline (Python + Java) ke penulis paper
 - [ ] Tentukan PIC tiap bagian
 - [ ] Catat deadline: _isi_
 - [ ] Pilih UI: Gradio atau Streamlit
@@ -356,4 +439,3 @@ Lihat detail tiap langkah di bagian 10.
 - Puri, R., et al. (2021). *CodeNet: A Large-Scale AI for Code Dataset for Learning a Diversity of Coding Tasks.* arXiv:2105.12655.
 - Feng, Z., et al. (2020). *CodeBERT: A Pre-Trained Model for Programming and Natural Languages.* Findings of EMNLP 2020.
 - Roy, C. K., & Cordy, J. R. (2007). *A Survey on Software Clone Detection Research.* Queen's University, Technical Report 2007-541.
-- Schleimer, S., Wilkerson, D. S., & Aiken, A. (2003). *Winnowing: Local Algorithms for Document Fingerprinting.* SIGMOD 2003.
