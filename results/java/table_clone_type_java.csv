@@ -1,0 +1,4 @@
+Clone Type,Jumlah Sampel,Baseline Recall (%),Fine-Tuned Recall (%),Selisih (%)
+TYPE1,229,98.25,100.0,1.75
+TYPE2,361,88.09,99.72,11.63
+TYPE3,660,86.21,97.73,11.52

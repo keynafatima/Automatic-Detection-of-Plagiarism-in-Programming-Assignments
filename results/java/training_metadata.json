@@ -1,0 +1,48 @@
+{
+  "config": {
+    "lang": "java",
+    "model_name": "microsoft/codebert-base",
+    "data_dir": "/content/data_java/pairs_java",
+    "save_dir": "/content/drive/MyDrive/UAS_ML/models/siamese_codebert_java",
+    "max_length": 512,
+    "batch_size": 8,
+    "grad_accum_steps": 2,
+    "epochs": 3,
+    "lr": 2e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "margin": 0.2,
+    "seed": 42,
+    "debug_sample": null
+  },
+  "best_val_f1": 0.9888268156424581,
+  "best_threshold": 0.9400000000000001,
+  "training_minutes": 48.04,
+  "history": {
+    "train_loss": [
+      0.12067745337635279,
+      0.04148473599553108,
+      0.02683389730527997
+    ],
+    "val_loss": [
+      0.04974735616024133,
+      0.031058351337245316,
+      0.026138145986730886
+    ],
+    "val_f1": [
+      0.9757840412862246,
+      0.9849086576648134,
+      0.9888268156424581
+    ],
+    "val_roc_auc": [
+      0.99676736,
+      0.99888512,
+      0.99882368
+    ],
+    "val_threshold": [
+      0.93,
+      0.915,
+      0.9400000000000001
+    ]
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "lang": "python",
+  "main_metrics": [
+    {
+      "Model": "CodeBERT Baseline (Pretrained)",
+      "Threshold": 0.995,
+      "Precision": 0.9328,
+      "Recall": 0.9328,
+      "F1-Score": 0.9328,
+      "ROC-AUC": 0.9838,
+      "PR-AUC": 0.9847,
+      "FPR hard_negative (%)": 10.93,
+      "FPR easy_negative (%)": 0.4
+    },
+    {
+      "Model": "Siamese CodeBERT (Fine-Tuned)",
+      "Threshold": 0.88,
+      "Precision": 0.9787,
+      "Recall": 0.9936,
+      "F1-Score": 0.9861,
+      "ROC-AUC": 0.9986,
+      "PR-AUC": 0.9985,
+      "FPR hard_negative (%)": 3.2,
+      "FPR easy_negative (%)": 0.6
+    }
+  ],
+  "clone_type": [
+    {
+      "Clone Type": "TYPE1",
+      "Jumlah Sampel": 247,
+      "Baseline Recall (%)": 100.0,
+      "Fine-Tuned Recall (%)": 100.0,
+      "Selisih (%)": 0.0
+    },
+    {
+      "Clone Type": "TYPE2",
+      "Jumlah Sampel": 373,
+      "Baseline Recall (%)": 91.96,
+      "Fine-Tuned Recall (%)": 100.0,
+      "Selisih (%)": 8.04
+    },
+    {
+      "Clone Type": "TYPE3",
+      "Jumlah Sampel": 630,
+      "Baseline Recall (%)": 91.43,
+      "Fine-Tuned Recall (%)": 98.73,
+      "Selisih (%)": 7.3
+    }
+  ],
+  "transforms": [
+    {
+      "Transformasi": "augassign",
+      "Jumlah Sampel": 144,
+      "Baseline Recall (%)": 93.06,
+      "Fine-Tuned Recall (%)": 99.31,
+      "Selisih (%)": 6.25
+    },
+    {
+      "Transformasi": "comments",
+      "Jumlah Sampel": 385,
+      "Baseline Recall (%)": 96.88,
+      "Fine-Tuned Recall (%)": 99.48,
+      "Selisih (%)": 2.6
+    },
+    {
+      "Transformasi": "dead_code",
+      "Jumlah Sampel": 385,
+      "Baseline Recall (%)": 88.57,
+      "Fine-Tuned Recall (%)": 98.96,
+      "Selisih (%)": 10.39
+    },
+    {
+      "Transformasi": "for_to_while",
+      "Jumlah Sampel": 144,
+      "Baseline Recall (%)": 88.89,
+      "Fine-Tuned Recall (%)": 98.61,
+      "Selisih (%)": 9.72
+    },
+    {
+      "Transformasi": "format",
+      "Jumlah Sampel": 363,
+      "Baseline Recall (%)": 96.69,
+      "Fine-Tuned Recall (%)": 99.17,
+      "Selisih (%)": 2.48
+    },
+    {
+      "Transformasi": "if_swap",
+      "Jumlah Sampel": 108,
+      "Baseline Recall (%)": 95.37,
+      "Fine-Tuned Recall (%)": 97.22,
+      "Selisih (%)": 1.85
+    },
+    {
+      "Transformasi": "rename",
+      "Jumlah Sampel": 582,
+      "Baseline Recall (%)": 89.69,
+      "Fine-Tuned Recall (%)": 99.66,
+      "Selisih (%)": 9.97
+    },
+    {
+      "Transformasi": "reorder_funcs",
+      "Jumlah Sampel": 28,
+      "Baseline Recall (%)": 100.0,
+      "Fine-Tuned Recall (%)": 96.43,
+      "Selisih (%)": -3.57
+    }
+  ],
+  "class_simulation": {
+    "baseline": {
+      "Precision@5": 100.0,
+      "Precision@10": 99.34
+    },
+    "finetuned": {
+      "Precision@5": 100.0,
+      "Precision@10": 99.61
+    }
+  }
+}

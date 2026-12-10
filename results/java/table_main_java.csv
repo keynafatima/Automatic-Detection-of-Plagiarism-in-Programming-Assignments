@@ -1,0 +1,3 @@
+Model,Threshold,Precision,Recall,F1-Score,ROC-AUC,PR-AUC,FPR hard_negative (%),FPR easy_negative (%)
+CodeBERT Baseline (Pretrained),0.997,0.9586,0.8896,0.9228,0.9852,0.9856,6.13,0.4
+Siamese CodeBERT (Fine-Tuned),0.94,0.9817,0.9872,0.9844,0.9992,0.9992,2.93,0.2

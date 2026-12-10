@@ -1,0 +1,24 @@
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Dataset & raw data (terlalu besar untuk GitHub, simpan di Google Drive)
+data/raw/
+data/pairs/
+*.zip
+*.jsonl
+
+# Bobot model (terlalu besar untuk GitHub, simpan di Google Drive)
+models/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,9 @@
+Transformasi,Jumlah Sampel,Baseline Recall (%),Fine-Tuned Recall (%),Selisih (%)
+augassign,144,93.06,99.31,6.25
+comments,385,96.88,99.48,2.6
+dead_code,385,88.57,98.96,10.39
+for_to_while,144,88.89,98.61,9.72
+format,363,96.69,99.17,2.48
+if_swap,108,95.37,97.22,1.85
+rename,582,89.69,99.66,9.97
+reorder_funcs,28,100.0,96.43,-3.57

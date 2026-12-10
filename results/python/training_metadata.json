@@ -1,0 +1,48 @@
+{
+  "config": {
+    "lang": "python",
+    "model_name": "microsoft/codebert-base",
+    "data_dir": "/content/data_python/pairs",
+    "save_dir": "/content/drive/MyDrive/UAS_ML/models/siamese_codebert_python",
+    "max_length": 512,
+    "batch_size": 8,
+    "grad_accum_steps": 2,
+    "epochs": 3,
+    "lr": 2e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "margin": 0.2,
+    "seed": 42,
+    "debug_sample": null
+  },
+  "best_val_f1": 0.9861055974593093,
+  "best_threshold": 0.88,
+  "training_minutes": 45.06,
+  "history": {
+    "train_loss": [
+      0.13372608507201075,
+      0.05161578236967325,
+      0.03558648331463337
+    ],
+    "val_loss": [
+      0.05359537520439951,
+      0.0364284071964538,
+      0.032670365385473916
+    ],
+    "val_f1": [
+      0.9710661910424099,
+      0.9823434991974318,
+      0.9861055974593093
+    ],
+    "val_roc_auc": [
+      0.9956172799999999,
+      0.99808832,
+      0.99847616
+    ],
+    "val_threshold": [
+      0.9,
+      0.9400000000000001,
+      0.88
+    ]
+  }
+}
