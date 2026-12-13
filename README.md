@@ -367,6 +367,21 @@ Fungsi untuk: embedding semua file, matriks kemiripan, pecah per fungsi/blok unt
 ### Langkah 6: UI (`app/app.py`)
 Halaman upload banyak file, tabel pasangan dan skor, heatmap, cluster, dan tampilan side-by-side dengan highlight.
 
+**Cara menjalankan (lokal):**
+```bash
+python3.11 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+# taruh bobot model Python di models/siamese_codebert_python.safetensors
+# (atau set PLAGIARISM_MODEL=/path/ke/model.safetensors)
+.venv/bin/python -m uvicorn app.app:app --port 8000
+```
+Buka http://localhost:8000. Saat pertama jalan, config & tokenizer `microsoft/codebert-base` diunduh dari Hugging Face (butuh internet sekali).
+
+- Aplikasi memakai **model Python** (threshold 0.88 dari `training_metadata.json`). Model Python tidak bisa membedakan kode Java, jadi file Java tidak didukung di versi ini.
+- Input: beberapa file `.py`, satu folder, atau `.zip` berisi `.py`.
+- Status **Tinggi** kalau skor file ≥ 0.88 **atau** ≥ 70% baris di kedua file punya potongan kembar (skor potongan ≥ 0.95). Aturan kedua menangkap plagiat yang urutan fungsinya diacak, karena skor file-nya bisa turun jauh (lihat `reorder_funcs` di hasil evaluasi). **Perlu dicek** kalau skor ≥ 0.80 atau ≥ 40% baris di salah satu file kembar.
+- File contoh untuk demo ada di `examples/tugas_python/` (plagiat: andi–budi–gita, citra–eko).
+
 ### Langkah 7: Uji coba & demo
 Buat sekitar 10–20 file "tugas palsu" (sebagian sengaja diplagiat manual), jalankan di aplikasi, screenshot hasilnya untuk paper dan presentasi.
 
