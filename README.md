@@ -427,29 +427,9 @@ Bisa dicicil sejak awal: pendahuluan dan tinjauan pustaka tidak perlu menunggu h
 - Paper → Aplikasi: file tugas palsu untuk demo
 - Semua → Paper: catatan singkat tiap bagian (lihat di atas)
 
-Lihat detail tiap langkah di bagian 10.
-
 ---
 
-## 12. To-Do & Hal yang Belum Diputuskan
-
-- [x] Buat notebook `01_dataset.ipynb` (Python)
-- [x] Jalankan `01_dataset.ipynb` (Python) dan simpan output-nya
-- [x] Jalankan baseline CodeBERT tanpa fine-tune (F1 0,933)
-- [ ] Buat & jalankan notebook training Siamese CodeBERT
-- [ ] Buat 10–20 plagiat manual Python untuk uji realistis
-- [x] Buat transformasi & cell dataset Java (sudah diuji compile & run)
-- [x] Jalankan bagian 3 (dataset Java) & bagian 4 (baseline CodeBERT Java) di Colab
-- [ ] Kirim catatan singkat hasil dataset & baseline (Python + Java) ke penulis paper
-- [ ] Tentukan PIC tiap bagian
-- [ ] Catat deadline: _isi_
-- [ ] Pilih UI: Gradio atau Streamlit
-- [ ] Tentukan jumlah pasangan dataset (ukuran sampel)
-- [ ] Minta template/rubrik paper dari dosen (kalau ada)
-
----
-
-## 13. Referensi
+## 12. Referensi
 
 - Puri, R., et al. (2021). *CodeNet: A Large-Scale AI for Code Dataset for Learning a Diversity of Coding Tasks.* arXiv:2105.12655.
 - Feng, Z., et al. (2020). *CodeBERT: A Pre-Trained Model for Programming and Natural Languages.* Findings of EMNLP 2020.
